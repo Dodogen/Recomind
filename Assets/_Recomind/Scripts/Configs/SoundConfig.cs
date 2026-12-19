@@ -26,7 +26,6 @@ namespace _Recomind.Scripts.Configs
             set => masterVolume = Math.Clamp(value, 0f, 1f);
         }
         
-        [CanBeNull]
         public SoundItem GetSoundItemById(SoundId soundId)
         {
             foreach (var sound in allSounds)
