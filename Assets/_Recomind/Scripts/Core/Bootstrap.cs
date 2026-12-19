@@ -6,9 +6,9 @@ namespace _Recomind.Scripts.Core
 {
     public class Bootstrap : MonoBehaviour
     {
-        [SerializeField] private IInitializable[] _initableSystems;
+        [SerializeField] private InitializableMonoBehaviour[] _initableSystems;
         
-        private IInitializationContext _context;
+        private InitializationContext _context;
         private bool _isInitialized;
         
         private void Awake()

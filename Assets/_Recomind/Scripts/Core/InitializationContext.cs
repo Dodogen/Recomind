@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace _Recomind.Scripts.Core
 {
-    public class InitializationContext : IInitializationContext
+    public class InitializationContext
     {
         private Dictionary<Type, IInitializable> _systems = new();
         
