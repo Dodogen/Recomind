@@ -1,20 +1,12 @@
 using System;
 using System.Collections.Generic;
 using _Recomind.Scripts.Core;
-using UnityEngine;
 
 namespace _Recomind.Scripts.InitableSystems
 {
-    public class EventBus : MonoBehaviour, IInitializable
+    public class EventBus : InitializableMonoBehaviour
     {
-        public uint InitOrder { get; set; }
-        
-        private Dictionary<Type, List<Delegate>> _handlers;
-
-        public void Initialize()
-        {
-            _handlers = new();
-        }
+        private Dictionary<Type, List<Delegate>> _handlers = new();
 
         public void Subscribe<TEventData>(Action<TEventData> handler) where TEventData: struct
         {

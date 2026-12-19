@@ -1,14 +1,34 @@
+using System;
 using _Recomind.Scripts.Core;
-using UnityEngine;
+using _Recomind.Scripts.EventsData;
+using _Recomind.Scripts.Util;
 
 namespace _Recomind.Scripts.InitableSystems
 {
-    public class SaveManager : MonoBehaviour, IInitializable
+    public class SaveManager : InitializableMonoBehaviour
     {
-        public uint InitOrder { get; set; }
-        public void Initialize()
+        private EventBus _eventBus;
+
+        public override void Initialize()
         {
-            throw new System.NotImplementedException();
+            _eventBus = ServiceLocator.GetSystem<EventBus>();
+
+            _eventBus.Subscribe<CurrentProgressEvent>(SaveCurrentLevelProgressAsync);
+            _eventBus.Subscribe<PlayerSettingsEvent>(SavePlayerSettingsAsync);
+
+            //TODO add reading current values from prefs and setup game with that info
+        }
+
+        //TODO check if should replace with UniTask or smth
+        private async void SaveCurrentLevelProgressAsync(CurrentProgressEvent data)
+        {
+            throw new NotImplementedException();
+        }
+
+        //TODO check if should replace with UniTask or smth
+        private async void SavePlayerSettingsAsync(PlayerSettingsEvent data)
+        {
+            throw new NotImplementedException();
         }
     }
 }

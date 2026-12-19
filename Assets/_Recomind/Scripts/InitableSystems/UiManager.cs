@@ -4,7 +4,7 @@ using Screen = _Recomind.Scripts.Ui.Screens.Screen;
 
 namespace _Recomind.Scripts.InitableSystems
 {
-    public class UiManager : MonoBehaviour, IInitializable
+    public class UiManager : InitializableMonoBehaviour
     {
         [Header("Screens")] 
         [SerializeField] private Screen[] screens;
@@ -17,9 +17,8 @@ namespace _Recomind.Scripts.InitableSystems
         [SerializeField] private WinScreen winScreen;
         [SerializeField] private LoseScreen loseScreen;
         */
-        
-        public uint InitOrder { get; set; }
-        public void Initialize()
+
+        public override void Initialize()
         {
             foreach (var screen in screens)
             {

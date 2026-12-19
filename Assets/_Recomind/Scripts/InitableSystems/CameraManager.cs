@@ -1,14 +1,25 @@
+using System;
 using _Recomind.Scripts.Core;
 using UnityEngine;
+using Unity.Cinemachine;
 
 namespace _Recomind.Scripts.InitableSystems
 {
-    public class CameraManager: MonoBehaviour, IInitializable
+    public class CameraManager: InitializableMonoBehaviour
     {
-        public uint InitOrder { get; set; }
-        public void Initialize()
+        [SerializeField] private CinemachineCamera followCamera;
+        [SerializeField] private CinemachineCamera cutsceneCamera;
+
+        //TODO add follow target for player
+        public override void Initialize()
         {
-            throw new System.NotImplementedException();
+            base.Initialize();
+            //TODO create getPlayer method
+        }
+
+        private void LateUpdate()
+        {
+            throw new NotImplementedException();
         }
     }
 }
