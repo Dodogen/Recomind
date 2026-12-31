@@ -1,7 +1,7 @@
-using System;
 using _Recomind.Scripts.Core;
-using UnityEngine;
+using _Recomind.Scripts.Util;
 using Unity.Cinemachine;
+using UnityEngine;
 
 namespace _Recomind.Scripts.InitableSystems
 {
@@ -10,16 +10,20 @@ namespace _Recomind.Scripts.InitableSystems
         [SerializeField] private CinemachineCamera followCamera;
         [SerializeField] private CinemachineCamera cutsceneCamera;
 
-        //TODO add follow target for player
+        private GameObject _followTarget;
+
         public override void Initialize()
         {
             base.Initialize();
-            //TODO create getPlayer method
+            _followTarget = ServiceLocator.GetSystem<PlayerManager>().Player.gameObject;
+            SetFollowCameraTarget(_followTarget.transform);
         }
 
-        private void LateUpdate()
+        private void SetFollowCameraTarget(Transform followTarget)
         {
-            throw new NotImplementedException();
+            followCamera.Follow = followTarget;
+            followCamera.LookAt = followTarget;
+            followCamera.Priority = 10;
         }
     }
 }
