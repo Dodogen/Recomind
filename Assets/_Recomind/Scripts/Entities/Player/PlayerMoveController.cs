@@ -7,9 +7,10 @@ using UnityEngine;
 namespace _Recomind.Scripts.Player
 {
     [RequireComponent(typeof(Rigidbody2D))]
-    public class PlayerMoveController: MonoBehaviour//, IMovable, IDamageable
+    public class PlayerMoveController: MonoBehaviour
     {
         [SerializeField] private PlayerCharacterStats stats;
+        [SerializeField] private PlayerCharacter _playerCharacter;
         [SerializeField] private Transform groundChecker;
 
         [SerializeField] private Rigidbody2D rb;
@@ -29,21 +30,16 @@ namespace _Recomind.Scripts.Player
         private bool _isDashing;
         private Vector2 _lastDirection = Vector2.right;
 
-
-
         private static readonly int Speed = Animator.StringToHash("Speed");
         private static readonly int IsGrounded = Animator.StringToHash("IsGrounded");
         private static readonly int IsDashing = Animator.StringToHash("IsDashing");
         private static readonly int VelocityY = Animator.StringToHash("VelocityY");
 
-        // // IMovable
-        // public Vector2 Velocity => rb.velocity;
-        // public bool IsGrounded => _isGrounded;
-        // public bool CanMove => !_isDashing;
-
         private void Awake()
         {
             rb.gravityScale = stats.GravityScale;
+
+            _playerCharacter ??= GetComponent<PlayerCharacter>();
         }
 
         private void OnEnable()
@@ -51,18 +47,18 @@ namespace _Recomind.Scripts.Player
             _eventBus = ServiceLocator.GetSystem<EventBus>();
 
             _eventBus.Subscribe<UserInputEvents.JumpRequestEvent>(JumpRequested);
-            //_eventBus.Subscribe<UserInputEvents.MoveInputEvent>(SetMoveInput);
             _eventBus.Subscribe<UserInputEvents.DashRequestedEvent>(DashRequested);
         }
         private void OnDisable()
         {
             _eventBus.Unsubscribe<UserInputEvents.JumpRequestEvent>(JumpRequested);
-            //_eventBus.Unsubscribe<UserInputEvents.MoveInputEvent>(SetMoveInput);
             _eventBus.Unsubscribe<UserInputEvents.DashRequestedEvent>(DashRequested);
         }
 
         private void Update()
         {
+            if(_playerCharacter.IsDead) return;
+
             UpdateTimers();
             CheckGround();
             HandleJump();
@@ -72,6 +68,8 @@ namespace _Recomind.Scripts.Player
 
         private void FixedUpdate()
         {
+            if (_playerCharacter.IsDead) return;
+
             if (_isDashing)
             {
                 HandleDash();
@@ -113,6 +111,8 @@ namespace _Recomind.Scripts.Player
 
         private void HandleMovement()
         {
+            if (_playerCharacter.IsInvulnerable && rb.linearVelocityY > 0) return; // skip input handle after hit
+
             float targetSpeed = _moveInput.x * stats.MoveSpeed;
             float accel = _isGrounded ? stats.Acceleration : stats.Acceleration * stats.AirDragCoef;
             float decel = _isGrounded ? stats.Deceleration : stats.Deceleration * stats.AirDragCoef;
@@ -140,7 +140,9 @@ namespace _Recomind.Scripts.Player
         private void FlipSprite()
         {
             if (_moveInput.x == 0) return;
+
             float curScaleX = Mathf.Sign(_lastDirection.x);
+
             if (!Mathf.Approximately(Mathf.Sign(transform.localScale.x), curScaleX))
                 transform.localScale = new Vector3(curScaleX, transform.localScale.y, transform.localScale.z);
         }
@@ -158,11 +160,11 @@ namespace _Recomind.Scripts.Player
 
         private void TryDash()
         {
-            if (_isDashing || _dashCooldownTimer > 0) return;
+            if (_isDashing || _dashCooldownTimer > 0 || _playerCharacter.IsInvulnerable) return;
 
             _isDashing = true;
             _dashTimer = stats.DashCooldownSeconds; //time player will be dashing
-            _dashCooldownTimer = stats.DashCooldownSeconds; // time until next dash
+            _dashCooldownTimer = stats.DashCooldownSeconds; //time until next dash
 
             if (stats.DashIgnoresGravity) rb.gravityScale = 0;
             rb.linearVelocity = _lastDirection * stats.DashMaxSpeed;
