@@ -70,76 +70,63 @@ namespace _Recomind.Scripts.Player
         {
             if (_state == AttackState.Attacking)
             {
-                // Если уже атакуем — ставим в очередь (инвент-бас)
                 _attackQueued = true;
             }
             else if (_state == AttackState.None)
             {
                 StartAttack();
             }
-            // В состоянии Cooldown ждём, пока Update() обработает queued
         }
 
         private void StartAttack()
         {
             _currentComboStep++;
-            if (_currentComboStep > 3)
+            if (_currentComboStep > damagePerStep.Length)
             {
-                _currentComboStep = 1; // Сброс после 3-го удара
+                _currentComboStep = 1; //reset after end of steps
             }
 
             _state = AttackState.Attacking;
             _attackTimer = attackDuration;
             _hitboxTimer = hitboxActiveTime;
 
-            // Запускаем анимацию
-            animator.SetTrigger($"Attack{_currentComboStep}");
-
-            // Публикуем событие начала атаки
+           
+            animator.SetTrigger($"Attack_{_currentComboStep}");
+            
             float damage = damagePerStep[_currentComboStep - 1];
             _eventBus.Publish(new UserInputEvents.AttackStartedEvent(
                 _currentComboStep, 
                 transform.position, 
                 damage
             ));
-
-            // Запускаем корутину для управления хитбоксом
+            
             if (_attackCoroutine != null) StopCoroutine(_attackCoroutine);
             _attackCoroutine = StartCoroutine(AttackRoutine());
         }
 
 private IEnumerator AttackRoutine()
     {
-        // Ждём момент активации хитбокса (например, 0.1 сек после начала)
         yield return new WaitForSeconds(0.1f);
         
-        // Активируем хитбокс
         EnableHitbox();
 
-        // Ждём окончания активности хитбокса
         yield return new WaitForSeconds(hitboxActiveTime);
         
-        // Деактивируем хитбокс
         DisableHitbox();
 
-        // Ждём окончания всей анимации
         yield return new WaitForSeconds(attackDuration - 0.1f - hitboxActiveTime);
 
-        // Завершаем атаку
         _state = AttackState.Cooldown;
         _eventBus.Publish(new UserInputEvents.AttackEndedEvent(_currentComboStep));
 
-        // Короткая пауза перед следующим ударом
         yield return new WaitForSeconds(0.1f);
-
-        // Готов к следующему удару
+        
         _state = AttackState.None;
-        _comboTimer = comboWindowTime; // Запускаем окно комбо
+        _comboTimer = comboWindowTime;
     }
 
     private void EnableHitbox()
     {
-        // Проверяем попадание
         Vector2 hitPos = attackPoint.position;
         Collider2D[] hits = Physics2D.OverlapCircleAll(hitPos, playerCharacterStats.AttackRange, enemyLayer);
         
@@ -152,7 +139,7 @@ private IEnumerator AttackRoutine()
             }
         }
 
-        // Визуальный эффект (опционально)
+        //event for vfx
         _eventBus.Publish(new UserInputEvents.HitboxActivatedEvent(hitPos, playerCharacterStats.AttackRange));
     }
 
