@@ -5,7 +5,13 @@ namespace _Recomind.Scripts.Configs
     [CreateAssetMenu(fileName = "PlayerCharacterConfig", menuName = "Configs/PlayerCharacter Config")]
     public class PlayerCharacterStats: ScriptableObject
     {
+        [Header("Health & Damage")]
         public int HealthPoints;
+        public float InvulnerabilityTimeSecondsAfterHit;
+
+        [Header("Knockback")]
+        public float KnockbackForceX;
+        public float KnockbackForceY;
 
         [Header("Movement")]
         public int MoveSpeed;
